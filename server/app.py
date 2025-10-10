@@ -15,15 +15,16 @@ init_db(app)
 
 @app.route('/api/dogs', methods=['GET'])
 def get_dogs() -> Response:
+    from flask import request
+    breed_filter = request.args.get('breed')
     query = db.session.query(
-        Dog.id, 
-        Dog.name, 
+        Dog.id,
+        Dog.name,
         Breed.name.label('breed')
     ).join(Breed, Dog.breed_id == Breed.id)
-    
+    if breed_filter:
+        query = query.filter(Breed.name == breed_filter)
     dogs_query = query.all()
-    
-    # Convert the result to a list of dictionaries
     dogs_list: List[Dict[str, Any]] = [
         {
             'id': dog.id,
@@ -32,8 +33,20 @@ def get_dogs() -> Response:
         }
         for dog in dogs_query
     ]
-    
     return jsonify(dogs_list)
+
+@app.route('/api/breeds', methods=['GET'])
+def get_breeds() -> Response:
+    breeds_query = db.session.query(Breed.id, Breed.name, Breed.description).all()
+    breeds_list = [
+        {
+            'id': breed.id,
+            'name': breed.name,
+            'description': breed.description
+        }
+        for breed in breeds_query
+    ]
+    return jsonify(breeds_list)
 
 @app.route('/api/dogs/<int:id>', methods=['GET'])
 def get_dog(id: int) -> tuple[Response, int] | Response:

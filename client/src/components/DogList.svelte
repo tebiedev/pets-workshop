@@ -8,6 +8,8 @@
     }
 
     export let dogs: Dog[] = [];
+    let breeds: { id: number; name: string }[] = [];
+    let selectedBreed: string = '';
     let loading = true;
     let error: string | null = null;
 
@@ -27,7 +29,18 @@
         }
     };
 
+    const fetchBreeds = async () => {
+        try {
+            const response = await fetch('/api/breeds');
+            if (response.ok) {
+                breeds = await response.json();
+            }
+        } catch (err) {
+            // ignore breed fetch errors for now
+        }
+    };
     onMount(() => {
+        fetchBreeds();
         fetchDogs();
     });
 </script>
@@ -35,6 +48,15 @@
 <div>
     <h2 class="text-2xl font-medium mb-6 text-slate-100">Available Dogs</h2>
     
+    <div class="mb-6">
+        <label for="breed-filter" class="text-slate-200 mr-2">Filter by breed:</label>
+        <select id="breed-filter" bind:value={selectedBreed} on:change={() => fetchDogs(selectedBreed)} class="rounded px-2 py-1 bg-slate-700 text-slate-100">
+            <option value="">All Breeds</option>
+            {#each breeds as breed}
+                <option value={breed.name}>{breed.name}</option>
+            {/each}
+        </select>
+    </div>
     {#if loading}
         <!-- loading animation -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
